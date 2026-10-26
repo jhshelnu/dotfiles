@@ -1,25 +1,74 @@
-# reorder kubernetes module to after other modules
-format = '$all$kubernetes$line_break$character'
+format = '$all$jj_change${custom.jj_above}${custom.jj_bookmark}${custom.jj_undescribed}$jj_status$kubernetes$line_break$character'
+
+command_timeout = 1000 # jj snapshots the working copy on every prompt which can exceed the 500ms default under load
+
+[jj_change]
+prefix_style = 'bold purple'
+suffix_style = 'bold dimmed'
+
+# Shows "above" when @ has no bookmark of its own
+# and custom.jj_bookmark is showing the nearest bookmarked ancestor.
+[custom.jj_above]
+when = true
+shell = ['sh']
+command = '''
+jj log --ignore-working-copy --no-graph --color never \
+  -r 'coalesce(@ & (bookmarks() | remote_bookmarks()), latest(::@ & bookmarks()))' \
+  -T 'if(!current_working_copy, "above")' \
+'''
+format = '([$output]($style) )'
+style = 'dimmed'
+
+# Shows the closest jj bookmark below the current change.
+# Truncates at word boundaries.
+[custom.jj_bookmark]
+when = true
+shell = ['sh']
+command = '''
+jj log --ignore-working-copy --no-graph --color never \
+  -r 'coalesce(@ & (bookmarks() | remote_bookmarks()), latest(::@ & bookmarks()))' \
+  -T '
+    bookmarks.take(1).map(|b|
+      if(b.name().len() > 40, b.name().replace(regex:"^(.{0,39}\\w)\\b.*$", "$1…"), b.name())
+      ++ stringify(b).remove_prefix(b.name())
+    ).join("")
+    ++ if(bookmarks.len() > 1, " (+" ++ (bookmarks.len() - 1) ++ " others)")
+  '
+'''
+symbol = " "
+format = '([$symbol$output]($style) )'
+style = 'bold purple'
+
+# Show jj's `(empty)` or `(no description set)` when @ is undescribed.
+[custom.jj_undescribed]
+when = true
+shell = ['sh']
+command = '''jj --no-integrate-operation --quiet log --no-graph --color always -r @ -T 'label("working_copy", if(!description, if(empty, empty_commit_marker, description_placeholder)))' '''
+format = '($output )'
+
+[jj_status]
+format = '([\[$conflicted$hidden$immutable\]]($style) )'
+
+[kubernetes]
+disabled = false
+format = '[$symbol$context( \($namespace\))]($style)'
+style = 'bold blue'
+
+####################
+# Disabled modules #
+####################
 
 [cmd_duration]
 disabled = true
 
 [git_branch]
-format = '[$symbol$branch(:$remote_branch)]($style) '
+disabled = true
 
 [git_commit]
 disabled = true
 
 [git_status]
 disabled = true
-ahead = "↑"
-behind = "↓"
-diverged = "↕"
-
-[kubernetes]
-disabled = false
-format = '[$symbol$context( \($namespace\))]($style)'
-style = 'bold blue'
 
 [golang]
 disabled = true
