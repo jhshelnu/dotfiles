@@ -1,6 +1,6 @@
 format = '$all$jj_change${custom.jj_above}${custom.jj_bookmark}${custom.jj_undescribed}$jj_status$kubernetes$line_break$character'
 
-command_timeout = 1000 # jj snapshots the working copy on every prompt which can exceed the 500ms default under load
+command_timeout = 10000 # jj snapshots the working copy on every prompt which can exceed the 500ms default under load
 
 [jj_change]
 prefix_style = 'bold purple'
