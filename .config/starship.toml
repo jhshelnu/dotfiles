@@ -13,20 +13,20 @@ when = true
 shell = ['sh']
 command = '''
 jj log --ignore-working-copy --no-graph --color never \
-  -r 'coalesce(@ & (bookmarks() | remote_bookmarks()), latest(::@ & bookmarks()))' \
+  -r 'coalesce(@ & (bookmarks() | remote_bookmarks()), latest(::@ & (bookmarks() | remote_bookmarks())))' \
   -T 'if(!current_working_copy, "above")' \
 '''
 format = '([$output]($style) )'
 style = 'dimmed'
 
-# Shows the closest jj bookmark below the current change.
+# Shows the closest jj bookmark (local or remote) below the current change.
 # Truncates at word boundaries.
 [custom.jj_bookmark]
 when = true
 shell = ['sh']
 command = '''
 jj log --ignore-working-copy --no-graph --color never \
-  -r 'coalesce(@ & (bookmarks() | remote_bookmarks()), latest(::@ & bookmarks()))' \
+  -r 'coalesce(@ & (bookmarks() | remote_bookmarks()), latest(::@ & (bookmarks() | remote_bookmarks())))' \
   -T '
     bookmarks.take(1).map(|b|
       if(b.name().len() > 40, b.name().replace(regex:"^(.{0,39}\\w)\\b.*$", "$1…"), b.name())
