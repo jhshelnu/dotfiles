@@ -1,15 +1,11 @@
 if status is-interactive
     set -g fish_greeting ''
 
-    # same as fish's default title, but with the full file path instead of "~/g/s/g/b5"
+    # tab title: the running program's name (nvim, claude, ...), or "fish" at the prompt
     function fish_title
-        set -l ssh
-        set -q SSH_TTY
-        and set ssh "["(prompt_hostname | string sub -l 10 | string collect)"]"
-        set -l command $argv[1]
-        set -q command[1]; or set command (status current-command)
-        test "$command" = fish; and set command
-        echo -- $ssh (string sub -l 20 -- $command) (prompt_pwd -d 0)
+        set -l command (string split -f1 ' ' -- $argv[1])
+        set -q command[1]; and test -n "$command"; or set command (status current-command)
+        echo -- $command
     end
 
     # vim mode
