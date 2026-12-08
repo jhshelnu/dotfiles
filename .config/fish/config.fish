@@ -25,13 +25,9 @@ if status is-interactive
     fish_add_path $HOME/.local/bin
     fish_add_path $HOME/.cargo/bin
 
-    # rich autocompletions
-    command -q jj && COMPLETE=fish jj | source
-    command -q kubectl && kubectl completion fish | source
-    command -q rustup && rustup completions fish | source
-    command -q direnv && direnv hook fish | source
-    command -q starship && starship init fish | source
-    command -q herdr && herdr completion fish | source
+    # jj/herdr completions and the direnv hook come from Homebrew's vendor dirs;
+    # kubectl/rustup completions are lazy-loaded from completions/
+    command -q starship && starship init fish --print-full-init | source
 
     # env vars
     set -gx EDITOR nvim
