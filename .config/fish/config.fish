@@ -31,6 +31,7 @@ if status is-interactive
 
     # env vars
     set -gx EDITOR nvim
+    set -gx XDG_CONFIG_HOME $HOME/.config
 
     # aliases
     alias where which
