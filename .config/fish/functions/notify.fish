@@ -1,8 +1,8 @@
 # like `time`: runs a command and reports it via OSC 7501 (working, then done/error) so a terminal notifies when it ends
 function notify --wraps command
-    # wrappers must run `notify command foo` to avoid recursing, so leave that prefix out of the name shown
+    # wrappers run `notify command foo` to avoid recursing, so leave that prefix out of the name shown
     set -l shown $argv
-    contains -- $shown[1] command builtin; and set -e shown[1]
+    test "$shown[1]" = command; and set -e shown[1]
     # title/msg must be base64 with no newline; app accepts only a plain token, so it gets the program name
     set -l title (printf %s (string join " " -- (string escape -- $shown)) | base64 | string join "")
     set -l app (string replace -ra '[^A-Za-z0-9._-]' '' -- (path basename -- $shown[1]))
@@ -14,7 +14,12 @@ function notify --wraps command
         printf '\e]7501;state=error:app=%s:title=%s:msg=%s\e\\\\' $app $title (printf interrupted | base64) >/dev/tty
     end
 
-    $argv
+    # fish can't run the `command` keyword from a variable, so call it directly
+    if test "$argv[1]" = command
+        command $shown
+    else
+        $argv
+    end
     set -l s $status
     functions -e __notify_interrupted
     set -l state done
